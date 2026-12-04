@@ -1,6 +1,6 @@
 # CLAUDE.md — thymply.de (Firmenseite)
 
-Firmenseite von Thymply, eine einzige Datei `index.html` (Deutsch, ohne Build, ohne i18n-System). Projekt: Firmenebene, Sitzung `cc-firma`. Befunde und offene Punkte: `~/vault/00-Firma/Backlog.md` (F-004 bis F-010), Herkunft `~/vault/00-Firma/thymply-de-Quelle-2026-11-19.md`.
+Firmenseite von Thymply, eine Seite `index.html` mit wenigen Zusatzdateien (Abschnitt „Dateien“) (Deutsch, ohne Build, ohne i18n-System). Projekt: Firmenebene, Sitzung `cc-firma`. Befunde und offene Punkte: `~/vault/00-Firma/Backlog.md` (F-004 bis F-010), Herkunft `~/vault/00-Firma/thymply-de-Quelle-2026-11-19.md`.
 
 ## Veröffentlichung
 - Live-Seite: Domain thymply.de (und www), Cloudflare-Projekt `thymply-website`.
@@ -8,7 +8,15 @@ Firmenseite von Thymply, eine einzige Datei `index.html` (Deutsch, ohne Build, o
 - Das alte Pages-Projekt `thymply` (`thymply.pages.dev`) hängt nicht mehr an der Domain und bleibt auf dem Stand `aa6bb9b`. Löschen entscheidet Tim.
 - `.assetsignore` schließt Dateien von der Auslieferung aus (z. B. `CLAUDE.md`). Neue Dateien, die nicht öffentlich sein sollen, dort eintragen und nach dem Deploy mit `curl -o /dev/null -w "%{http_code}"` auf 404 prüfen.
 - Ein Push auf `main` ist damit ein Prod-Deploy der Firmenseite: Änderungen an Texten, Impressum oder Datenschutzerklärung nur nach Tims Ja (`~/vault/00-Firma/Regeln/ja-grenze.md`). Reine Technik ohne sichtbare Änderung gilt wie Code ändern.
+- Auslieferung: Workers mit Static Assets, gesteuert durch `wrangler.jsonc` (seit Nr. 286). Vorher erzeugte Wrangler beim Build selbst eine Konfiguration ohne `not_found_handling`, die als `/wrangler.jsonc` mit ausgeliefert wurde (Abruf 2026-12-04: Status 200, `"assets": {"directory": "."}`). `name` muss `thymply-website` bleiben.
 - Cloudflare fügt am Ende jeder Antwort ein eigenes Skript ein. Vergleiche mit der Live-Seite ohne die letzte Zeile machen. Die Mail-Verschleierung (`/cdn-cgi/…email-decode`) war beim alten Pages-Projekt aktiv, über `thymply-website` am 2026-11-19 nicht mehr.
+
+## Dateien (Nr. 286)
+- Öffentlich: `index.html`, `404.html` (Status 404 für unbekannte Adressen, `noindex`), `og-image.png` (1200 × 630), `favicon.svg`, `robots.txt` (Verweis auf die Sitemap; Cloudflare stellt seinen „Managed content“ davor), `sitemap.xml`, `fonts/`.
+- Ausgewertet, nicht ausgeliefert: `_headers`, `_redirects` (`/impressum` und `/datenschutz` mit 301 auf `/#impressum` und `/#datenschutz`).
+- Nicht ausgeliefert (`.assetsignore`): `CLAUDE.md`, `DESIGN.md`, `wrangler.jsonc`, `.gitignore`, `.git`.
+- Header aus `_headers` für `/*`: `Strict-Transport-Security: max-age=86400` (Start 2026-12-04 mit einem Tag; nach 1–2 Wochen ohne Auffälligkeiten auf `31536000` erhöhen; bewusst ohne `includeSubDomains` und `preload`, wegen botly.thymply.de), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` mit allen Funktionen aus. Keine CSP: Das eingefügte Cloudflare-Skript ist inline und enthält je Anfrage eine neue Ray-ID, ein Hash in `script-src` passt deshalb nie.
+- Doku: developers.cloudflare.com/workers/static-assets/headers/, …/redirects/, …/routing/static-site-generation/.
 
 ## Regeln
 - Echte Umlaute (ä, ö, ü, ß), im Code gerade Anführungszeichen.

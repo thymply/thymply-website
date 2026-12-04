@@ -1,0 +1,13 @@
+// Auslieferung über Workers Builds mit Static Assets (Worker thymply-website).
+// Ohne diese Datei erzeugt Wrangler beim Build eine eigene Konfiguration ohne not_found_handling.
+{
+  "name": "thymply-website",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page"
+  }
+}
